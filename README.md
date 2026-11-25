@@ -13,6 +13,7 @@ Top-K game recommendation on the Steam Australian users–items data, evaluated 
 pip install -r requirements.txt
 nbstripout --install        # strips notebook outputs on commit (avoids merge conflicts)
 ./scripts/download.sh       # downloads data into data/ (git-ignored)
+python -m src.data          # builds the split; must print split_hash=d7de5bf460aa
 ```
 
 Note: the `.json.gz` files are **Python literals, not strict JSON** — parse each line with `ast.literal_eval`.
@@ -21,10 +22,12 @@ Note: the `.json.gz` files are **Python literals, not strict JSON** — parse ea
 
 ```
 data/            raw data (git-ignored)
-src/data.py      loading, 5-core filtering, id mapping, metadata join, fixed split   (P1)
+src/data.py      loading, 5-core filtering, id mapping, metadata join, fixed split   (P1, done)
+src/task_b.py    Task B features + logistic regression (P1, done)
 src/eval.py      full-ranking Recall/NDCG@K, AUC, sampled HR/NDCG, coverage, bootstrap CI (P2)
 src/models/      pop.py, itemknn.py, bpr.py, content_bpr.py
-notebooks/       personal scratch notebooks, e.g. eda_P1.ipynb
+notebooks/       personal notebooks: eda_P1.ipynb (§2), taskB_P1.ipynb (Task B)
+scripts/         download.sh, export_workbook.sh (run + export HTML), check_submission.py
 results/         one CSV per model, shared schema (below)
 slides/
 workbook.ipynb   final submission notebook (merged by P1 only)

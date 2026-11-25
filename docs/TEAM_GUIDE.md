@@ -35,7 +35,8 @@ cd UCSD-CSE158-Assignment2
 如果提示输入密码：GitHub 不接受账号密码，需要用 Personal Access Token，或者先安装 GitHub CLI 并运行 `gh auth login`，按提示登录即可（推荐后者）。
 
 ### 1.4 Python 环境
-需要 Python 3.10 或更高版本。
+需要 Python 3.9 或更高版本（Mac 自带的 3.9 就可以）。整个环境约 900 MB，主要是 PyTorch；只有 P3、P4 训练模型时需要 PyTorch。
+**不想在本地安装的话，可以用 Google Colab**，见 1.7 节。
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows 用: .venv\Scripts\activate
@@ -56,9 +57,26 @@ Windows 用户如果不能运行 `.sh` 文件，就打开这个脚本，把里�
 ### 1.6 自检
 ```bash
 git pull
-ls data/       # 应该能看到 4 个 .json.gz 文件
+ls data/                          # 应该能看到 4 个 .json.gz 文件
+python -m src.data                # 第一次运行约 3 分钟（解析并缓存数据），之后约 15 秒
 ```
+最后一步的输出里应该有 `split_hash=d7de5bf460aa`。**如果你的值不一样，马上在群里说**，否则我们的结果没法比较。
 完成后在群里回复“环境 OK”。
+
+### 1.7 不想在本地安装：用 Google Colab
+Colab 自带 numpy、pandas、scikit-learn、PyTorch，不用安装任何东西，还可以用免费 GPU。在 Colab 新建一个 notebook，第一个单元格运行：
+```python
+from getpass import getpass
+token = getpass("GitHub token: ")    # 在 GitHub → Settings → Developer settings → Personal access tokens 生成，勾选 repo 权限
+!git clone https://{token}@github.com/ShiningIVYYY/UCSD-CSE158-Assignment2.git
+%cd UCSD-CSE158-Assignment2
+!bash scripts/download.sh
+import sys; sys.path.insert(0, ".")
+from src.data import build_dataset
+ds = build_dataset(); print(ds)
+```
+用 `getpass` 输入 token，token 不会保存在 notebook 里。**不要把 token 直接写进代码或提交到仓库。**
+注意：Colab 断开后文件会丢失，每次都要重新运行上面的单元格。改好的代码要在 Colab 里 `git add / commit / push`，或者下载下来在本地提交。
 
 ---
 
@@ -132,7 +150,10 @@ ds_cold.cold_items                # 被移除的游戏下标
 ```
 `level` 的定义：0 = 没有拥有，1 = 拥有但游戏时长为 0，2 = 玩过，3 = 写了评论并推荐。
 
-**在 P1 交付之前**（11/25 18:00 前），大家可以先自己随便读一份小数据写模型，但最终结果必须用 `build_dataset()` 重新跑一遍。
+✅ **`data.py` 已经完成并合并到 main。** 实际数字：5-core 过滤后共 62,936 个用户、9,192 款游戏；训练/验证/测试集分别有 4,055,653 / 508,897 / 508,897 条记录；63.8% 的游戏玩过；`split_hash = d7de5bf460aa`。
+冷启动划分 `build_dataset(cold_item_frac=0.1)` 移除 919 款游戏，`split_hash = 5bc4e5dbf7df`。
+`ds.games` 中有 84.6% 的游戏有元数据（类型、标签、价格）；`ds.games.in_bundle` 标记游戏是否出现在捆绑包中。
+另外还有 `ds.item_popularity()` 可以直接用，它只用训练集计算各游戏的拥有人数。
 
 ### 3.3 模型接口
 每个模型都要提供一个打分函数：
