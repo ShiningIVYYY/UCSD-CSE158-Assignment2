@@ -1,2 +1,58 @@
-# UCSD-CSE158-Assignment2
-UCSD CSE158 26Fall Final Project
+# UCSD CSE 158/258 Fall 2026 — Assignment 2
+
+**Owned ≠ Played: predicting which Steam games users actually play**
+
+Top-K game recommendation on the Steam Australian users–items data, evaluated at two levels
+(owned / played), with popularity, ItemKNN, BPR-MF, multi-level BPR and content-aware BPR models.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+nbstripout --install        # strips notebook outputs on commit (avoids merge conflicts)
+./scripts/download.sh       # downloads data into data/ (git-ignored)
+```
+
+Note: the `.json.gz` files are **Python literals, not strict JSON** — parse each line with `ast.literal_eval`.
+
+## Layout
+
+```
+data/            raw data (git-ignored)
+src/data.py      loading, 5-core filtering, id mapping, metadata join, fixed split   (P1)
+src/eval.py      full-ranking Recall/NDCG@K, AUC, sampled HR/NDCG, coverage, bootstrap CI (P2)
+src/models/      pop.py, itemknn.py, bpr.py, content_bpr.py
+notebooks/       personal scratch notebooks, e.g. eda_P1.ipynb
+results/         one CSV per model, shared schema (below)
+slides/
+workbook.ipynb   final submission notebook (merged by P1 only)
+```
+
+## Team conventions
+
+- **Random seed:** `158` everywhere. The train/val/test split is generated once by `src/data.py` and never changed.
+- **Model interface:** every model exposes `score_fn(user_idx: np.ndarray) -> np.ndarray` of shape `[n_users, n_items]`, and is evaluated only through `src.eval.evaluate(score_fn, split, k)`.
+- **Results schema:** `results/<model>.csv` with columns `model,split,metric,value,ci_low,ci_high`. Slide numbers are copied from these files.
+- **No leakage:** popularity, co-occurrence, user genre affinity etc. are computed from the training split only. Tune on `val`; run `test` once.
+- **Git:** work on your own branch (`p1-data`, `p2-eval`, `p3-bpr`, `p4-content`), open a PR into `main`. Put shared logic in `.py` files, not in someone else's notebook.
+
+## Roles
+
+| | Owner | Sections |
+|---|---|---|
+| P1 | Data & integration (leader) | §2 EDA, Task B, final notebook, video edit |
+| P2 | Evaluation | §1 Task, §4 Evaluation, Pop + ItemKNN |
+| P3 | Latent factor models | §3 BPR-MF, negative sampling, multi-level BPR |
+| P4 | Content & related work | §3 content-aware BPR, cold start, §5 Related work |
+
+## Key dates (confirm on Gradescope)
+
+| Date | Gate |
+|---|---|
+| Wed 11/25 18:00 | `src/data.py` + frozen split, `src/eval.py` API + popularity numbers |
+| Sat 11/28 | Results frozen in `results/*.csv`; team call |
+| Mon 11/30 | Videos recorded, notebook merged, HTML exported |
+| Tue 12/1 noon | Submit `workbook.html` + `video_url.txt` |
+| Week 11 | Everyone submits their own peer grading (`responses.txt`) |
+
+Plan: https://claude.ai/artifact/JyDZn8z1xkVpTakLewAJ8R

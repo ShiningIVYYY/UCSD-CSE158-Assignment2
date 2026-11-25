@@ -221,3 +221,14 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# Raw data is large; download with scripts/download.sh
+data/
+*.json.gz
+# Exported notebook goes to Gradescope, not git
+workbook.html
+# Videos
+*.mp4
+*.mov
+.DS_Store
