@@ -5,6 +5,8 @@
 Top-K game recommendation on the Steam Australian users–items data, evaluated at two levels
 (owned / played), with popularity, ItemKNN, BPR-MF, multi-level BPR and content-aware BPR models.
 
+> **Teammates: start with [docs/TEAM_GUIDE.md](docs/TEAM_GUIDE.md)** (setup, Git workflow, your tasks, deadlines).
+
 ## Setup
 
 ```bash
@@ -32,7 +34,7 @@ workbook.ipynb   final submission notebook (merged by P1 only)
 
 - **Random seed:** `158` everywhere. The train/val/test split is generated once by `src/data.py` and never changed.
 - **Model interface:** every model exposes `score_fn(user_idx: np.ndarray) -> np.ndarray` of shape `[n_users, n_items]`, and is evaluated only through `src.eval.evaluate(score_fn, split, k)`.
-- **Results schema:** `results/<model>.csv` with columns `model,split,metric,value,ci_low,ci_high`. Slide numbers are copied from these files.
+- **Results schema:** `results/<model>.csv` with columns `model,split,target,metric,value,ci_low,ci_high`. Slide numbers are copied from these files.
 - **No leakage:** popularity, co-occurrence, user genre affinity etc. are computed from the training split only. Tune on `val`; run `test` once.
 - **Git:** work on your own branch (`p1-data`, `p2-eval`, `p3-bpr`, `p4-content`), open a PR into `main`. Put shared logic in `.py` files, not in someone else's notebook.
 
