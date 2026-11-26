@@ -174,6 +174,16 @@ save_results("bpr_uniform", m, split="test", target="played")
 ```
 **不要自己写评估代码。** 所有数字都必须由 `evaluate` 计算，否则无法比较。
 
+✅ **`eval.py` 已经完成并合并到 main**，用法和结果见 `notebooks/eval_P2.ipynb`。补充几点：
+- **调参时**用 `evaluate(..., split="val", n_users=5000, n_boot=0)`，每次只要几秒；**最终结果**用 `split="test"` 和默认参数（1 万用户、200 次 bootstrap），只跑一次。
+- **选模型统一看验证集上 `target="owned"` 的 NDCG@20。** 不要用 AUC 或采样 HR@10 选模型：在 ItemKNN 上，这两个指标和 NDCG@20 选出的模型正好相反（Kendall τ = −0.40）。
+- **两个 target 都要跑**：`target="owned"` 和 `target="played"`。
+- **结果命名**：`save_results("M2_bpr", r, split="test", target="owned")`。模型名以编号开头（M2_、M3_、M4_、M5_），方便在汇总表里排序。
+- 冷启动实验：在 `build_dataset(cold_item_frac=0.1)` 上评估，传入 `item_subset=ds_cold.cold_items`。只看长尾游戏：传入 `item_subset=tail_items(ds)`。
+- 汇总所有模型的结果：运行 `python scripts/make_summary.py`。
+
+**要超过的基线（测试集 NDCG@20）：** ItemKNN 在 owned 上 0.413，在 played 上 0.293；流行度分别是 0.197 和 0.193。
+
 ### 3.5 防止数据泄漏（评审最容易抓的扣分点）
 - 流行度、物品共现、用户的类型偏好、游戏的游玩比例等统计量，**只能用 `ds.train` 计算**。
 - 调参只看 `split="val"`。确定最终参数后，**`split="test"` 只运行一次**。
