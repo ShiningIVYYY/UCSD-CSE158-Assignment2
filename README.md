@@ -24,10 +24,10 @@ Note: the `.json.gz` files are **Python literals, not strict JSON** — parse ea
 data/            raw data (git-ignored)
 src/data.py      loading, 5-core filtering, id mapping, metadata join, fixed split   (P1, done)
 src/task_b.py    Task B features + logistic regression (P1, done)
-src/eval.py      full-ranking Recall/NDCG@K, AUC, sampled HR/NDCG, coverage, bootstrap CI (P2)
-src/models/      pop.py, itemknn.py, bpr.py, content_bpr.py
-notebooks/       personal notebooks: eda_P1.ipynb (§2), taskB_P1.ipynb (Task B)
-scripts/         download.sh, export_workbook.sh (run + export HTML), check_submission.py
+src/eval.py      full-ranking Recall/NDCG@K, AUC, sampled HR/NDCG, coverage, bootstrap CI (P2, done)
+src/models/      pop.py + itemknn.py (done); bpr.py, content_bpr.py (P3/P4)
+notebooks/       eda_P1.ipynb (§2), taskB_P1.ipynb (Task B), eval_P2.ipynb (§1, §4, M0-M1)
+scripts/         download.sh, export_workbook.sh (run + export HTML), check_submission.py, make_summary.py
 results/         one CSV per model, shared schema (below)
 slides/
 workbook.ipynb   final submission notebook (merged by P1 only)
