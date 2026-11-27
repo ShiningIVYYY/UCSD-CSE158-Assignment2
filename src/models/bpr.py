@@ -27,6 +27,11 @@ How the negative j is chosen is what distinguishes our three models:
   ``{1: 2}`` (no "owned-unplayed" level) or ``{3: 2}`` (no "recommended" level).
   ``playtime_weight=True`` additionally weights each triple by 1 + log(1 + hours played),
   normalised to mean 1.
+* **Hard negatives** ``n_neg > 1`` (works with either ``neg``): for every not-owned
+  negative, ``n_neg`` candidates are drawn from the same distribution and the one the
+  *current* model scores highest for u becomes j (dynamic negative sampling, Zhang et
+  al., SIGIR 2013). Library negatives of multi-level rows are unchanged. ``n_neg=1``
+  (default) is exactly the plain sampler above.
 
 Model selection uses early stopping on validation NDCG@20 (target="owned"), the
 team-wide selection metric. Only ``ds.train`` is used for training and for every
@@ -51,10 +56,11 @@ class BPR:
                  neg: str = "uniform", alpha: float = 0.5,
                  multilevel: bool = False, p_ext: float = 0.5,
                  level_map: Optional[Dict[int, int]] = None, playtime_weight: bool = False,
-                 batch_size: int = 8192, seed: int = SEED, device: Optional[str] = None):
-        assert neg in ("uniform", "pop")
+                 batch_size: int = 8192, seed: int = SEED, device: Optional[str] = None,
+                 n_neg: int = 1):
+        assert neg in ("uniform", "pop") and n_neg >= 1
         self.ds, self.k, self.lam, self.lr = ds, k, lam, lr
-        self.neg, self.alpha = neg, alpha
+        self.neg, self.alpha, self.n_neg = neg, alpha, n_neg
         self.multilevel, self.p_ext = multilevel, p_ext
         self.batch_size, self.seed = batch_size, seed
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -146,8 +152,24 @@ class BPR:
             bad[idx] = self._is_owned(u[idx], j[idx])
         return j, ~bad
 
+    @torch.no_grad()
+    def _sample_hard_not_owned(self, u):
+        """Hard negatives: draw ``n_neg`` not-owned candidates per row and keep the one
+        the current model scores highest for u. Returns (j, valid) like _sample_not_owned."""
+        c = self.n_neg
+        cand, ok = self._sample_not_owned(u.repeat_interleave(c))   # row r -> slots r*c..r*c+c-1
+        qc, bc = self.item_factors(cand)
+        s = (self.params["P"][u].repeat_interleave(c, dim=0) * qc).sum(1) + bc
+        s = s.masked_fill(~ok, float("-inf")).view(-1, c)            # owned candidates never win
+        best = s.argmax(1)
+        j = cand.view(-1, c).gather(1, best[:, None]).squeeze(1)
+        return j, ok.view(-1, c).any(1)
+
     def sample_negatives(self, u, lv):
-        j, valid = self._sample_not_owned(u)
+        if self.n_neg > 1:
+            j, valid = self._sample_hard_not_owned(u)
+        else:
+            j, valid = self._sample_not_owned(u)
         if self.multilevel:
             n_low = self.n_lower[u, lv]                             # library items below this level
             r = torch.rand(len(u), device=self.device, generator=self.gen)
