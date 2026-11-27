@@ -232,3 +232,7 @@ workbook.html
 *.mp4
 *.mov
 .DS_Store
+# P3 model checkpoints (scripts/train_final_p3.py)
+checkpoints/
+# exported P3 notebook (outputs live in the HTML, not git)
+notebooks/bpr_P3.html
