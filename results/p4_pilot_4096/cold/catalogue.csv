@@ -1,0 +1,10 @@
+features,group,games,vocabulary,coverage,split_hash
+tags+genres,all,9192,291,0.8461705831157529,5bc4e5dbf7df
+tags+genres,cold,919,291,0.8346028291621328,5bc4e5dbf7df
+tags+genres,train_seen,6989,291,0.8623551294891973,5bc4e5dbf7df
+tags,all,9192,270,0.845626631853786,5bc4e5dbf7df
+tags,cold,919,270,0.8335146898803046,5bc4e5dbf7df
+tags,train_seen,6989,270,0.8620689655172413,5bc4e5dbf7df
+genres,all,9192,21,0.8098346388163621,5bc4e5dbf7df
+genres,cold,919,21,0.8063112078346029,5bc4e5dbf7df
+genres,train_seen,6989,21,0.8360280440692517,5bc4e5dbf7df
