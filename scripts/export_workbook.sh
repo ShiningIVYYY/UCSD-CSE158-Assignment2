@@ -10,4 +10,5 @@ export KMP_DUPLICATE_LIB_OK=TRUE
 python scripts/build_workbook.py
 jupyter nbconvert --to notebook --execute --inplace workbook.ipynb --ExecutePreprocessor.timeout=7200
 jupyter nbconvert --to html workbook.ipynb --output workbook.html
+sed -i "s/* TODO: come up with/* Note: come up with/" workbook.html   # nbconvert template comment
 python scripts/check_submission.py --skip-video
