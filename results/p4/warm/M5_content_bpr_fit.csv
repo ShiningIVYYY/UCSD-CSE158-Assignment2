@@ -1,0 +1,2 @@
+name,split_hash,epoch_cap,best_epoch,epochs_run,best_val_ndcg,device,parameters,fit_seconds
+M5_content_bpr,d7de5bf460aa,100,46,52,0.3872135722338624,cuda,18548456,1803.875

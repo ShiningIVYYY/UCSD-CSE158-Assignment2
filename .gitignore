@@ -236,3 +236,6 @@ workbook.html
 checkpoints/
 # exported P3 notebook (outputs live in the HTML, not git)
 notebooks/bpr_P3.html
+# local training logs
+logs/
+_part*.ipynb
