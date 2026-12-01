@@ -10,7 +10,7 @@
 **录制时需要打开的窗口**
 1. 幻灯片（全屏）
 2. `workbook.html`（浏览器）
-3. VS Code，打开仓库
+3. （可选）VS Code。所有代码都已经在 `workbook.html` 里：结果在对应小节，核心函数源码在末尾的 **Appendix A.1–A.7**，所以只开 workbook 就够了。
 
 > **重要**：评分要求视频不能像自动生成的。下面的英文台词是草稿：
 > - 每人先照着读两遍，然后**用自己的话讲**，不要逐字念。
@@ -25,17 +25,17 @@
 | 2 | 0:30 | Hanning | question | 0:40 |
 | 3 | 1:10 | Hanning | task → **workbook §1.2** | 1:10 |
 | 4 | 2:20 | Hanning | metrics | 0:50 |
-| 5 | 3:10 | Hanning | data → **src/data.py** | 0:55 |
+| 5 | 3:10 | Hanning | data → **workbook 附录 A.1** | 0:55 |
 | 6 | 4:05 | Hanning | longtail（可切 workbook §2.3 图） | 0:35 |
 | 7 | 4:40 | Hanning | unplayed | 0:45 |
 | 8 | 5:25 | Hanning | decisions | 0:20 |
-| 9 | 5:45 | Hanning | taskb → **src/task_b.py** | 0:45 |
+| 9 | 5:45 | Hanning | taskb → **workbook §3.5** | 0:45 |
 | 10 | 6:30 | **Yilin** | ladder | 0:45 |
-| 11 | 7:15 | Yilin | bpr → **src/models/bpr.py** | 2:00 |
-| 12 | 9:15 | Yilin | played → **src/models/propensity.py** | 1:15 |
-| 13 | 10:30 | **Junyi** | content → **src/models/content_bpr.py** | 1:20 |
+| 11 | 7:15 | Yilin | bpr → **workbook 附录 A.4** | 2:00 |
+| 12 | 9:15 | Yilin | played → **workbook 附录 A.5** | 1:15 |
+| 13 | 10:30 | **Junyi** | content → **workbook 附录 A.6** | 1:20 |
 | 14 | 11:50 | Junyi | tradeoffs | 0:40 |
-| 15 | 12:30 | **Hanning** | protocol → **src/eval.py** | 1:00 |
+| 15 | 12:30 | **Hanning** | protocol → **workbook 附录 A.2** | 1:00 |
 | 16 | 13:30 | Hanning | results | 0:45 |
 | 17 | 14:15 | Hanning | scatter | 0:30 |
 | 18 | 14:45 | Hanning | significance | 0:40 |
@@ -98,11 +98,11 @@
 > We have no ratings, so MSE or accuracy don't make sense here. Our main metric is NDCG@20 over the full catalogue, and we fixed that choice before we looked at any test result. The reason is that a user only sees the top of the list. AUC averages over thousands of obscure games, so we report it but never use it to choose a model. Our baselines are random, popularity, and a tuned ItemKNN. As sanity checks, the random model gets AUC 0.5 and an oracle gets 1.0, and that table is in §4.1. We tune on validation, touch test once, and every result has bootstrap confidence intervals.
 
 ### 5. data（3:10，55 秒）
-**画面**：幻灯片 5 讲 30 秒，然后切到 VS Code `src/data.py`：第 254 行 `kcore`，再第 275 行 `build_dataset`。
+**画面**：幻灯片 5 讲 30 秒，然后切到 `workbook.html` 末尾的附录 **A.1 `src/data.py`**，先指 `kcore`，再往下指 `build_dataset`。
 
 > The data is the Australian Steam dataset crawled by Pathak, Gupta and McAuley. The files are Python literals rather than JSON, so we parse them with ast.literal_eval. We drop empty libraries and apply a 5-core filter. That leaves 62,936 users and 9,192 games, with about five million interactions.
 >
-> *（切到 src/data.py）*
+> *（切到 workbook 附录 A.1）*
 >
 > This is the kcore function. It keeps removing users and games with fewer than five interactions until nothing changes. And here in build_dataset we split each user's library 80/10/10 with a fixed seed. We also hash the split, so every notebook in the team is guaranteed to use exactly the same data. There are no timestamps, so a temporal split isn't possible; that's a limitation we come back to at the end.
 
@@ -122,13 +122,22 @@
 > This table summarises how each EDA finding turned into a design decision. The last two rows matter most: unplayed rates depend on the game, and most games have tags. Before the main models, I'll test that first point directly with Task B.
 
 ### 9. taskb（5:45，45 秒）
-**画面**：幻灯片 9 讲 25 秒，然后切到 VS Code `src/task_b.py`，第 30 行 `TaskBFeatures`。
+**画面**：
+- 先放幻灯片 9，讲 15 秒。
+- 然后切到 `workbook.html` 的 **§3.5 "Task B: will an owned game be played?"**，依次指以下 3 处：
+  1. **§3.5.5 "Final model on the test split"** 的结果表：always played 0.500，game play rate only 0.823，logistic regression (all features) 0.863，表上方还有一行 95% CI。
+  2. **§3.5.4 Ablation** 的表：only item behaviour 0.8227；all minus item behaviour 掉到 0.7677。
+  3. （时间够的话）**§3.5.6** 的系数图，只扫一眼。
 
-> Task B is a simpler question: given that a user owns a game, will they play it? It's a logistic regression with about 30 features, and the play rates are computed leave-one-out so there's no leakage.
+> Task B is a simpler question: given that a user owns a game, will they play it? It's a logistic regression with 30 features, and the play rates are computed leave-one-out so there's no leakage.
 >
-> *（切到 src/task_b.py）*
+> *（切到 workbook §3.5.5，指结果表）*
 >
-> The key result: the game's play rate on its own already gives AUC 0.823. The full model reaches 0.863. So whether a game goes unplayed is mostly a property of the game, and that's exactly what Yilin uses in the propensity model. Over to Yilin.
+> On the test split, always guessing "played" gives AUC 0.5. The game's play rate on its own already gives 0.823, and the full model reaches 0.863, with a tight confidence interval.
+>
+> *（往上滚到 §3.5.4，指 ablation 表）*
+>
+> The ablation shows why. Item behaviour alone gets 0.82, and removing it costs the most. So whether a game goes unplayed is mostly a property of the game, and that's exactly the idea Yilin uses in the propensity model. Over to Yilin.
 
 ---
 
@@ -140,26 +149,27 @@
 > Thanks Hanning. For modeling, we treat this as ranking from implicit feedback. A game that's missing from your library isn't a game you dislike; you might just not have seen it. That's why we use BPR, which learns a pairwise order rather than a 0/1 label. We built a ladder of models where each step changes one thing: popularity, then ItemKNN, then BPR with three different negative samplers, then three ways to target played games, and finally Junyi's content-aware model.
 
 ### 11. bpr（7:15，2 分钟）
-**画面**：幻灯片 11 讲 50 秒，然后切到 VS Code `src/models/bpr.py`：
-- 第 168 行 `sample_negatives`
-- 第 156 行 `_sample_hard_not_owned`
+**画面**：幻灯片 11 讲 50 秒，然后切到 workbook 附录 **A.4 `src/models/bpr.py`**：
+- 先指 `# BPR.sample_negatives`
+- 再往上指 `# BPR._sample_hard_not_owned`
+- 讲完切回幻灯片 11 右边的数字卡片（0.327 → 0.375 → 0.384，这几个数在 workbook §3.3 里也有）
 
 > BPR scores a user-game pair as a dot product plus a game bias. For each owned game i, it samples a game j the user doesn't own and pushes i above j. What surprised us is how much the choice of j matters. With uniform negatives, M2, validation NDCG is 0.327. Sampling popular games as negatives, M3, raises it to 0.375. Hard negatives, M3b, reach 0.384.
 >
-> *（切到 bpr.py 第 168 行）*
+> *（切到附录 A.4，指 sample_negatives）*
 >
-> Here's sample_negatives. If n_neg is above 1, we call the hard sampler. *（跳到第 156 行）* The hard sampler draws 8 candidate games the user doesn't own, scores them with the current model, and keeps the highest-scoring one. So the model trains on the mistake it's most likely to make right now. A uniform negative is usually some obscure game the model already ranks low, so its gradient is almost zero and it doesn't teach anything.
+> Here's sample_negatives. If n_neg is above 1, we call the hard sampler. *（往上指 _sample_hard_not_owned）* The hard sampler draws 8 candidate games the user doesn't own, scores them with the current model, and keeps the highest-scoring one. So the model trains on the mistake it's most likely to make right now. A uniform negative is usually some obscure game the model already ranks low, so its gradient is almost zero and it doesn't teach anything.
 >
 > *（切回幻灯片）*
 >
 > One practical lesson: we first tuned at a small embedding size. When we moved to K = 256, the old learning rate didn't transfer. Dropping it from 0.005 to 0.002 gained 0.03 to 0.05 for every sampler. And with popularity sampling, if the exponent is too high, at 0.75 or above, accuracy collapses. That's a real trade-off between accuracy and diversity.
 
 ### 12. played（9:15，1 分 15 秒）
-**画面**：幻灯片 12 讲 45 秒，然后切到 VS Code `src/models/propensity.py`，第 47–69 行。
+**画面**：幻灯片 12 讲 45 秒，然后切到 workbook 附录 **A.5 `src/models/propensity.py`**，指 `self.p_play = …` 和 `score` 里的 `base + self.beta * …` 这两行。
 
 > Now the played target. We tried three ideas. M4 adds pairs inside the user's own library: played games above unplayed ones. M4w weights each pair by log playtime. M4p doesn't retrain at all. It factorises the probability of playing into "will own" times "will play given owned", so it just adds β times the log of the game's play rate to M3b's score.
 >
-> *（切到 propensity.py）*
+> *（切到附录 A.5）*
 >
 > It's only a few lines. The play rate is smoothed toward the global average and computed from training data only. Then score is base plus β times log p. We chose β = 0.7 on validation, and re-checked it on a fresh sample of validation users. Now Junyi will talk about the content model.
 
@@ -168,11 +178,11 @@
 ## Part 3 · Junyi Guan（10:30 – 12:30）
 
 ### 13. content（10:30，1 分 20 秒）
-**画面**：幻灯片 13 讲 40 秒，然后切到 VS Code `src/models/content_bpr.py`，第 71 行 `item_factors`。
+**画面**：幻灯片 13 讲 40 秒，然后切到 workbook 附录 **A.6 `src/models/content_bpr.py`**，指 `ContentBPR` 里的 `item_factors`。
 
 > Thanks Yilin. M5 gives every game a second vector built from its Steam tags and genres. We use 270 tags that appear in at least 20 games, plus 21 genres. A game's vector is its own learned ID vector plus the average of its tag vectors. Everything else is the same as M3b, including the hard negatives, so the only change is how a game is represented.
 >
-> *（切到 content_bpr.py 第 71 行）*
+> *（切到附录 A.6，指 item_factors）*
 >
 > This item_factors method is where that happens. The tag matrix times the tag embeddings, plus the ID embedding if we keep it. Training, hard-negative scoring and inference all call this one method, so they can't get out of sync.
 >
@@ -190,11 +200,11 @@
 ## Part 4 · Hanning Sheng（12:30 – 16:50）
 
 ### 15. protocol（12:30，1 分钟）
-**画面**：幻灯片 15 讲 20 秒，然后切到 VS Code `src/eval.py` 第 77 行 `evaluate`，指着 masking 那几行（`masked = …`、`scores[mask] = -np.inf`）。
+**画面**：幻灯片 15 讲 20 秒，然后切到 workbook 附录 **A.2 `src/eval.py`**，指 `evaluate` 开头的 `masked = …` 和 `scores[mask] = -np.inf` 这两行。
 
 > Every model goes through one evaluation function, so the comparison is fair. We use the same 10,000 test users for every model.
 >
-> *（切到 eval.py）*
+> *（切到附录 A.2）*
 >
 > The function takes any model's score function. First we mask everything the user already owns outside the test split, by setting those scores to minus infinity. For the played target, relevant is only the played held-out games, but the unplayed held-out games are *not* masked; they stay as candidates and count as misses. Then we compute NDCG, recall, AUC, sampled HR, and bootstrap confidence intervals, all in one pass.
 
@@ -255,7 +265,7 @@
 
 ## 录制与剪辑清单
 - [ ] 每人单独录自己的部分。用 OBS 或 Zoom 录屏，1080p，戴耳机麦克风。
-- [ ] 切换到代码时，VS Code 字号调到 18 以上，确保看得清。
+- [ ] 切到 workbook 时，浏览器缩放到 125–150%，确保代码和表格看得清。
 - [ ] 按上面的顺序拼接，在每次换人处加 1 秒淡入淡出。
 - [ ] 总时长 18–22 分钟，导出 H.264 mp4。
 - [ ] 上传到 Google Drive，设置"知道链接的任何人都可以查看"，把链接写进 `video_url.txt`。
