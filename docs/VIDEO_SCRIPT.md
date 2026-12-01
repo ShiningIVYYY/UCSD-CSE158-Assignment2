@@ -65,13 +65,32 @@
 > Our question starts from one number: about 36% of the games in a Steam library have never been launched. So if you train a recommender on ownership, an unplayed game counts exactly the same as a game someone played for 500 hours. We wanted to know whether we can predict which games people will actually play, not just which ones they'll own, and which modeling choices move us from one to the other. The plan: the task, the data, the models, evaluation, then related work.
 
 ### 3. task（1:10，1 分 10 秒）
-**画面**：幻灯片 3 讲 30 秒，然后切到 `workbook.html` §1.2，滚动展示示例用户的输出。
+**画面**：
+- 先放幻灯片 3，讲 30 秒。
+- 然后切到 `workbook.html` 的 **§1.2 "What one training example and one prediction look like"**。它在 §1 的最后、§2 标题之前，内容是一个代码单元格的 4 段输出：
+  1. 一行文字：`user 26810: 55 training games (76% played), 7 validation games, 7 test games`
+  2. 训练库表格，列出 title、hours、level，例如 Garry's Mod 278.2 小时
+  3. 测试游戏表格，共 7 行，有 `relevant_owned` 和 `relevant_played` 两列
+  4. 最后一行：`candidates to rank for this user: 9,130 games; relevant: 7 (owned) / 3 (played)`
+- 讲的时候用鼠标依次指这 4 段。
 
 > The task is top-20 recommendation. The input is a user's training library: which games they own, how long they've played each one, and their reviews. The model scores all 9,192 games, and we recommend the top 20 games the user doesn't already own. For ground truth, we hold out 20% of every library at random: 10% for validation and 10% for test.
 >
-> *（切到 workbook §1.2）*
+> *（切到 workbook §1.2，指第 1 行输出）*
 >
-> Here is one real user from our split. These are their training games, and these are the held-out games. We score each model on two targets. For **owned**, every held-out game counts as correct. For **played**, only held-out games with playtime above zero count. The owned-but-unplayed ones stay in the candidate list as wrong answers, so the played target is harder: the model has to push those games down.
+> Here's one real user from our split, user 26810. They have 55 games in training, and they've played 76% of them.
+>
+> *（指训练库表格）*
+>
+> This is the input: their games and playtime, for example 278 hours of Garry's Mod.
+>
+> *（指测试游戏表格）*
+>
+> And these are the 7 held-out test games, which are the ground truth. For the **owned** target, all 7 count as correct, so the owned column is all True. For **played**, only 3 of them count, because the user never launched the other 4, like Sonic Racing and RIFT.
+>
+> *（指最后一行）*
+>
+> The model has to rank 9,130 candidate games for this user, which is everything except what they already own in train and validation. Notice that those 4 unplayed test games are still in the candidate list. For the played target they count as wrong answers, so the model has to learn to push them down. That's what makes played harder.
 
 ### 4. metrics（2:20，50 秒）
 **画面**：幻灯片 4。
