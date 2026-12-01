@@ -11,6 +11,7 @@ the notebook runs from notebooks/ (the workbook runs from the repository root).
 from __future__ import annotations
 
 import json
+import sys
 import re
 from pathlib import Path
 
@@ -181,6 +182,11 @@ add([extra("50_methods")])
 
 # ---------------------------------------------------------------- conclusion
 add([extra("60_conclusion")])
+
+# ---------------------------------------------------------------- appendix: core src/ code
+sys.path.insert(0, str(ROOT / "scripts"))
+from workbook_appendix import appendix_cells  # noqa: E402
+add(appendix_cells())
 
 nb = {
     "cells": [{"cell_type": k, "metadata": {}, "source": t.splitlines(keepends=True),
